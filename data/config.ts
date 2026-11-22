@@ -2,7 +2,7 @@
 export const site = {
   name: "شهر ورودی‌ها",
   tagline: "نقشه‌ی راه ورودی‌های جدید؛ از روز اول تا اولین پروژه",
-  association: "انجمن علمی مهندسی کامپیوتر دانشگاه نمونه",
+  association: "انجمن علمی مهندسی کامپیوتر دانشگاه قم",
   channel: "https://t.me/example_association",
 };
 
