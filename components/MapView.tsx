@@ -3,8 +3,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useGame } from "./GameProvider";
 import { stations, edges } from "@/data/stations";
-import { zones, MAP_W, MAP_H, type ZoneId } from "@/data/config";
-import { blobPath } from "@/lib/blob";
+import { zones, MAP_W, MAP_H, author, type ZoneId } from "@/data/config";
+//import { blobPath } from "@/lib/blob";
+import { edgePath, zoneRect, zoneLabel } from "@/lib/shapes";
 import { byId, links, findPath, zoneOf, type Dir } from "@/lib/graph";
 
 const HOP_MS = 280;
@@ -13,6 +14,7 @@ export default function MapView() {
   const router = useRouter();
   const { state, ready, setHere } = useGame();
   const here = byId[state.here] ? state.here : "register";
+  const [egg, setEgg] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 800, h: 600 });
   const [cam, setCam] = useState({ x: 800, y: 1000, k: 0.8 });
@@ -110,14 +112,17 @@ export default function MapView() {
   const zoom = (f: number) => setCam((c) => ({ ...c, k: clampK(c.k * f) }));
   const jump = (z: ZoneId) => setCam((c) => ({ ...c, x: zones[z].cx, y: zones[z].cy, k: clampK(Math.max(fitK * 1.3, size.w < 640 ? 0.7 : 0.85)) }));
 
-  const blobs = useMemo(() => Object.values(zones).map((z) => ({
-    z, shore: blobPath(z.cx, z.cy, z.rx, z.ry, z.seed, 1.16), land: blobPath(z.cx, z.cy, z.rx, z.ry, z.seed),
-  })), []);
-  const roads = useMemo(() => edges.map(([a, b]) => {
-    const A = byId[a], B = byId[b];
-    const mx = (A.x + B.x) / 2 + (B.y - A.y) * 0.06, my = (A.y + B.y) / 2 - (B.x - A.x) * 0.06;
-    return { a, b, d: `M${A.x} ${A.y}Q${mx} ${my} ${B.x} ${B.y}` };
-  }), []);
+  //  const blobs = useMemo(() => Object.values(zones).map((z) => ({
+  //    z, shore: blobPath(z.cx, z.cy, z.rx, z.ry, z.seed, 1.16), land: blobPath(z.cx, z.cy, z.rx, z.ry, z.seed),
+  //  })), []);
+  //  const roads = useMemo(() => edges.map(([a, b]) => {
+  //    const A = byId[a], B = byId[b];
+  //    const mx = (A.x + B.x) / 2 + (B.y - A.y) * 0.06, my = (A.y + B.y) / 2 - (B.x - A.x) * 0.06;
+  //    return { a, b, d: `M${A.x} ${A.y}Q${mx} ${my} ${B.x} ${B.y}` };
+  //  }), []);
+
+  const boxes = useMemo(() => Object.values(zones).map((z) => ({ z, r: zoneRect(z), l: zoneLabel(z) })), []);
+  const roads = useMemo(() => edges.map(([a, b]) => ({ a, b, d: edgePath(a, b) })), []);
 
   const seen = state.visited.length;
   const A = byId[here];
@@ -128,48 +133,61 @@ export default function MapView() {
       <div ref={box} className={"map" + (dragging ? " drag" : "")} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onWheel={onWheel}>
         <svg width={size.w} height={size.h} role="img" aria-label="نقشه شهر ورودی‌ها">
           <defs>
-            <pattern id="dots" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#ffffff" opacity=".07" /></pattern>
+            <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+              <path d="M48 0H0V48" fill="none" stroke="#fff" strokeOpacity=".045" />
+            </pattern>
           </defs>
           <g className="cam" style={{ transform: tf, transitionDuration: dragging ? "0s" : undefined }}>
-            <rect x={-400} y={-400} width={MAP_W + 800} height={MAP_H + 800} fill="url(#dots)" />
-            {blobs.map(({ z, shore, land }) => (
-              <g key={z.id}>
-                <path d={shore} fill={z.color} opacity=".07" />
-                <path d={land} fill={z.color} fillOpacity=".16" stroke={z.color} strokeOpacity=".5" strokeWidth="2" strokeDasharray="3 9" strokeLinecap="round" />
-                <text className="zone-label" x={z.cx} y={z.cy - z.ry * 0.78} fill={z.color}>{z.name}</text>
+            <rect x={-400} y={-400} width={MAP_W + 800} height={MAP_H + 800} fill="url(#grid)" />
+
+            {boxes.map(({ z, r, l }) => (
+              <g key={z.id} style={{ ["--c" as string]: z.color }}>
+                <rect className="zone-box" x={r.x} y={r.y} width={r.w} height={r.h} rx="22" />
+                <text className="zone-label" x={l.x} y={l.y}>{z.name}</text>
+                <text className="zone-id" x={l.x} y={l.y + 22}>{z.id}/</text>
               </g>
             ))}
+
             {roads.map((r) => {
               const lit = state.visited.includes(r.a) || state.visited.includes(r.b);
-              return (
-                <g key={r.a + r.b}>
-                  <path d={r.d} stroke="#04141c" strokeOpacity=".45" strokeWidth="14" fill="none" strokeLinecap="round" />
-                  <path d={r.d} stroke="#FFE9A8" strokeOpacity={lit ? 0.85 : 0.35} strokeWidth="3" strokeDasharray="1 11" strokeLinecap="round" fill="none" />
-                </g>
-              );
+              return <path key={r.a + r.b} className={"road" + (lit ? " lit" : "")} d={r.d} />;
             })}
-            {stations.map((s) => {
+
+            {stations.map((s, i) => {
               const z = zoneOf(s), seenIt = state.visited.includes(s.id), cur = s.id === here;
               return (
-                <g key={s.id} className={"node" + (seenIt ? " seen" : "") + (cur ? " cur" : "")} transform={`translate(${s.x} ${s.y})`}
-                   style={{ ["--c" as string]: z.color }} role="button" tabIndex={0} aria-label={s.title}
-                   onClick={() => { if (moved.current < 8) goTo(s.id); }}
-                   onKeyDown={(e) => { if (e.key === "Enter") { e.stopPropagation(); goTo(s.id); } }}>
-                  <circle r="52" fill="transparent" />
-                  <circle className="plate" r="34" />
-                  <text className="emoji" y="11" textAnchor="middle">{s.emoji}</text>
-                  <text className="label" y="68" textAnchor="middle">{s.title}</text>
-                  {seenIt && <text className="star" x="26" y="-22" textAnchor="middle">★</text>}
+                <g key={s.id} className={"node" + (seenIt ? " seen" : "") + (cur ? " cur" : "")}
+                  transform={`translate(${s.x} ${s.y})`} style={{ ["--c" as string]: z.color }}
+                  role="button" tabIndex={0} aria-label={s.title}
+                  onClick={() => { if (moved.current < 8) goTo(s.id); }}
+                  onKeyDown={(e) => { if (e.key === "Enter") { e.stopPropagation(); goTo(s.id); } }}>
+                  <rect x="-52" y="-52" width="104" height="104" fill="transparent" />
+                  <rect className="plate" x="-32" y="-32" width="64" height="64" rx="14" />
+                  <text className="emoji" y="10" textAnchor="middle">{s.emoji}</text>
+                  <text className="idx" y="-42" textAnchor="middle">{String(i + 1).padStart(2, "0")}</text>
+                  <text className="label" y="62" textAnchor="middle">{s.title}</text>
+                  {seenIt && (
+                    <g transform="translate(32 -32)">
+                      <circle r="10" className="tick" />
+                      <path d="M-5 0l3.5 3.5L5 -3.5" className="tickp" />
+                    </g>
+                  )}
                 </g>
               );
             })}
-            <g className="avatar" style={{ transform: `translate(${A.x}px, ${A.y - 62}px)` }}>
-              <g className="bob">
-                <path d="M0 22 L-9 8 H9Z" fill="#FFC857" />
-                <circle r="17" cy="-2" fill="#FFC857" stroke="#04141c" strokeWidth="3" />
-                <circle cx="-6" cy="-3" r="2.4" fill="#04141c" /><circle cx="6" cy="-3" r="2.4" fill="#04141c" />
-                <path d="M-8 4 Q0 10 8 4" stroke="#04141c" strokeWidth="2.2" fill="none" strokeLinecap="round" />
-                <path d="M-17 -6 A17 15 0 0 1 17 -6 Z" fill="#FF6B57" stroke="#04141c" strokeWidth="2.5" />
+
+            <g className="egg" transform="translate(1500 1175)" role="button" tabIndex={0} aria-label="درباره‌ی سازنده"
+              onClick={() => { if (moved.current < 8) setEgg((v) => !v); }}
+              onKeyDown={(e) => { if (e.key === "Enter") setEgg((v) => !v); }}>
+              <rect x="-34" y="-34" width="68" height="68" fill="transparent" />
+              <text className="egg-t" textAnchor="middle" y="8">{"</>"}</text>
+            </g>
+            
+            <g className="avatar" style={{ transform: `translate(${A.x + 26}px, ${A.y - 32}px)` }}>
+              <path className="cur-arrow" d="M0 0 L0 24 L6.5 18.5 L11 28 L15.5 26 L11 16.5 L19.5 16.5 Z" />
+              <g transform="translate(14 26)">
+                <rect className="cur-tag" width="36" height="22" rx="6" />
+                <text className="cur-txt" x="18" y="16" textAnchor="middle">تو</text>
               </g>
             </g>
           </g>
@@ -186,6 +204,12 @@ export default function MapView() {
           <button onClick={() => setCam({ x: MAP_W / 2, y: MAP_H / 2, k: minK })} aria-label="نمای کلی">⤢</button>
         </div>
         <div className="hud-bottom">
+          <g className="egg" transform="translate(1500 1175)" role="button" tabIndex={0} aria-label="درباره‌ی سازنده"
+            onClick={() => { if (moved.current < 8) setEgg((v) => !v); }}
+            onKeyDown={(e) => { if (e.key === "Enter") setEgg((v) => !v); }}>
+            <rect x="-34" y="-34" width="68" height="68" fill="transparent" />
+            <text className="egg-t" textAnchor="middle" y="8">{"</>"}</text>
+          </g>
           <div className="chips">
             {Object.values(zones).map((z) => (
               <button key={z.id} className="chip" style={{ ["--c" as string]: z.color }} onClick={() => jump(z.id)}>{z.name}</button>

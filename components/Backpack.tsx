@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useGame } from "./GameProvider";
 import { stations } from "@/data/stations";
 import { missions, zones, type ZoneId } from "@/data/config";
+import { author } from "@/data/config";
 
 export default function Backpack() {
   const { bagOpen, setBagOpen, state, toggleMission, reset } = useGame();

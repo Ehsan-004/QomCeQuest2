@@ -1,6 +1,6 @@
 // تنظیمات کلی سایت — اینجا را با اطلاعات واقعی انجمن خودتان عوض کنید.
 export const site = {
-  name: "شهر ورودی‌ها",
+  name: "نقطه ورود",
   tagline: "نقشه‌ی راه ورودی‌های جدید؛ از روز اول تا اولین پروژه",
   association: "انجمن علمی مهندسی کامپیوتر دانشگاه قم",
   channel: "https://t.me/example_association",
@@ -21,12 +21,19 @@ export type Zone = {
   seed: number;
 };
 
+
+export const author = {
+  name: "احسان خلوصی",
+  url: "https://github.com/ehsan-004",
+};
+
+
 export const zones: Record<ZoneId, Zone> = {
-  gate: { id: "gate", name: "دروازه", blurb: "قدم‌های اول و کارهای ضروری", color: "#FFC857", cx: 710, cy: 1075, rx: 400, ry: 160, seed: 1.3 },
+  gate: { id: "gate", name: "دروازه", blurb: "قدم‌های اول و کارهای ضروری", color: "#D9A441", cx: 710, cy: 1075, rx: 400, ry: 160, seed: 1.3 },
   tower: { id: "tower", name: "برج آموزش", blurb: "درس، واحد، نمره و آموزش", color: "#6EA8FF", cx: 280, cy: 650, rx: 270, ry: 310, seed: 2.9 },
-  square: { id: "square", name: "میدان زندگی", blurb: "غذا، خوابگاه، رفت‌وآمد و سلامت", color: "#FF8FA3", cx: 1290, cy: 790, rx: 270, ry: 280, seed: 4.1 },
-  peak: { id: "peak", name: "قله فرصت‌ها", blurb: "پژوهش، مسابقه، شغل و مهاجرت", color: "#7EE0A1", cx: 800, cy: 225, rx: 350, ry: 195, seed: 5.7 },
-  hut: { id: "hut", name: "کلبه کمک", blurb: "وقتی گیج شدی، اینجا بیا", color: "#C9A6FF", cx: 800, cy: 765, rx: 260, ry: 160, seed: 0.6 },
+  square: { id: "square", name: "میدان زندگی", blurb: "غذا، خوابگاه، رفت‌وآمد و سلامت", color: "#D17B6A", cx: 1290, cy: 790, rx: 270, ry: 280, seed: 4.1 },
+  peak: { id: "peak", name: "قله فرصت‌ها", blurb: "پژوهش، مسابقه، شغل و مهاجرت", color: "#7FB08A", cx: 800, cy: 225, rx: 350, ry: 195, seed: 5.7 },
+  hut: { id: "hut", name: "کلبه کمک", blurb: "وقتی گیج شدی، اینجا بیا", color: "#A58BC9", cx: 800, cy: 765, rx: 260, ry: 160, seed: 0.6 },
 };
 
 export const MAP_W = 1600;

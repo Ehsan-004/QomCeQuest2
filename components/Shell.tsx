@@ -28,7 +28,8 @@ export default function Shell({ children }: { children: ReactNode }) {
     <>
       <header className="bar">
         <Link href="/" className="brand" aria-label="صفحه اصلی">
-          <span className="brand-ico">🧭</span>
+          {/* <span className="brand-ico">🧭</span> */}
+          <span className="caret" aria-hidden="true" />
           <span className="brand-name">{site.name}</span>
         </Link>
         <button className="searchbtn" onClick={() => setSearchOpen(true)} aria-label="جستجو">

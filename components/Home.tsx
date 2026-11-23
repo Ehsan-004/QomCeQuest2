@@ -3,11 +3,12 @@ import Link from "next/link";
 import { useGame } from "./GameProvider";
 import { site, zones, MAP_W, MAP_H } from "@/data/config";
 import { stations, edges } from "@/data/stations";
-import { blobPath } from "@/lib/blob";
-import { byId, zoneOf } from "@/lib/graph";
+//import { blobPath } from "@/lib/blob";
+import { zoneRect, edgePath, chainPath } from "@/lib/shapes";
+import { zoneOf, byId } from "@/lib/graph";   // blobPath دیگر لازم نیست
+const routeD = chainPath(["register", "systems", "faq", "who", "club", "research", "intern"]);
 
 const route = ["register", "systems", "faq", "who", "club", "research", "intern"];
-const routeD = "M" + route.map((id) => `${byId[id].x} ${byId[id].y}`).join("L");
 
 export default function Home() {
   const { setSearchOpen, state, ready } = useGame();
@@ -16,7 +17,8 @@ export default function Home() {
   return (
     <div className="home">
       <section className="home-text">
-        <h1 className="hero-title">{site.name}</h1>
+        {/* <h1 className="hero-title">{site.name}</h1> */}
+        <h1 className="hero-title">{site.name}<span className="caret big" aria-hidden="true" /></h1>
         <p className="hero-sub">{site.tagline}.</p>
         <ul className="how">
           <li><span>🗺️</span>هر بخش دانشگاه یک ایستگاه روی نقشه است؛ بگرد و کشفش کن.</li>
@@ -35,15 +37,18 @@ export default function Home() {
 
       <section className="home-art" aria-hidden="true">
         <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} preserveAspectRatio="xMidYMid meet">
-          {Object.values(zones).map((z) => (
-            <path key={z.id} d={blobPath(z.cx, z.cy, z.rx, z.ry, z.seed)} fill={z.color} fillOpacity=".16" stroke={z.color} strokeOpacity=".55" strokeWidth="4" strokeDasharray="4 16" strokeLinecap="round" />
-          ))}
+          {Object.values(zones).map((z) => {
+            const r = zoneRect(z);
+            return <rect key={z.id} x={r.x} y={r.y} width={r.w} height={r.h} rx="26" fill={z.color} fillOpacity=".07" stroke={z.color} strokeOpacity=".6" strokeWidth="3" />;
+          })}
           {edges.map(([a, b]) => (
-            <line key={a + b} x1={byId[a].x} y1={byId[a].y} x2={byId[b].x} y2={byId[b].y} stroke="#FFE9A8" strokeOpacity=".3" strokeWidth="5" strokeDasharray="2 16" strokeLinecap="round" />
+            <path key={a + b} d={edgePath(a, b)} fill="none" stroke="#fff" strokeOpacity=".18" strokeWidth="6" strokeLinejoin="round" />
           ))}
-          <path className="draw" d={routeD} pathLength={1} fill="none" stroke="#FFC857" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
-          {stations.map((s) => <circle key={s.id} cx={s.x} cy={s.y} r="20" fill={zoneOf(s).color} />)}
-          <circle className="pulse" cx={byId["intern"].x} cy={byId["intern"].y} r="20" fill="none" stroke="#FFC857" strokeWidth="6" />
+          <path className="draw" d={routeD} pathLength={1} fill="none" stroke="#FF6A3D" strokeWidth="10" strokeLinejoin="round" strokeLinecap="round" />
+          {stations.map((s) => (
+            <rect key={s.id} x={s.x - 18} y={s.y - 18} width="36" height="36" rx="9" fill="#1B1D22" stroke={zoneOf(s).color} strokeWidth="5" />
+          ))}
+          <rect className="pulse" x={byId["intern"].x - 18} y={byId["intern"].y - 18} width="36" height="36" rx="9" fill="none" stroke="#FF6A3D" strokeWidth="6" />
         </svg>
       </section>
     </div>

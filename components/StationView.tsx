@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useGame } from "./GameProvider";
 import { byId, links, zoneOf, DIRS, type Dir } from "@/lib/graph";
+import { stations } from "@/data/stations";
 
 const OPPOSITE: Record<Dir, string> = { up: "down", down: "up", left: "right", right: "left" };
 const LABEL: Record<Dir, string> = { up: "بالا", down: "پایین", left: "چپ", right: "راست" };
@@ -86,10 +87,16 @@ export default function StationView({ id }: { id: string }) {
 
       <div className="slot slot-c">
         <div className="card" ref={card} key={id}>
+          <div className="path-row" dir="ltr">
+            <i className="sq" />
+            <span>~/{s.zone}/{s.id}</span>
+            <em>{String(stations.findIndex((x) => x.id === id) + 1).padStart(2, "0")}/{stations.length}</em>
+          </div>
+
           <div className="card-head">
             <div className="big-emoji">{s.emoji}</div>
             <div>
-              <div className="zone-chip">{z.name}{state.visited.includes(id) && <span title="کشف شده"> ★</span>}</div>
+              <div className="zone-chip">{z.name}{state.visited.includes(id) && " ✓"}</div>
               <h1>{s.title}</h1>
             </div>
           </div>
@@ -98,8 +105,8 @@ export default function StationView({ id }: { id: string }) {
           <div className="card-grid">
             <ul className="points">{s.points.map((p, i) => <li key={i}>{p}</li>)}</ul>
             <div className="callouts">
-              <div className="callout warn"><b>⚠️ اشتباه رایج</b><p>{s.mistake}</p></div>
-              <div className="callout tip"><b>💡 نکته سینیور</b><p>{s.tip}</p></div>
+              <div className="callout warn"><b>اشتباه رایج</b><p>{s.mistake}</p></div>
+              <div className="callout tip"><b>نکته سینیور</b><p>{s.tip}</p></div>
             </div>
           </div>
 
