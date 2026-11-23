@@ -1,0 +1,6 @@
+/* TEAM */
+Developer: انجمن علمی مهندسی کامپیوتر دانشگاه قم - احسان خلوصی
+Site: https://github.com/ehsan-004
+
+/* SITE */
+Stack: Next.js, React, TypeScript
