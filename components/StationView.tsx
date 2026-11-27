@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useGame } from "./GameProvider";
 import { byId, links, zoneOf, DIRS, type Dir } from "@/lib/graph";
 import { stations } from "@/data/stations";
+import { getContent } from "@/data/content";
+import { prep } from "@/lib/rich";
 
 const OPPOSITE: Record<Dir, string> = { up: "down", down: "up", left: "right", right: "left" };
 const LABEL: Record<Dir, string> = { up: "بالا", down: "پایین", left: "چپ", right: "راست" };
@@ -13,16 +15,19 @@ export default function StationView({ id }: { id: string }) {
   const s = byId[id];
   const z = zoneOf(s);
   const l = links[id];
+  const c = getContent(s);
+  const bodyHtml = prep(c.body);
+  const moreHtml = c.more ? prep(c.more) : null;
   const router = useRouter();
   const { visit, state } = useGame();
   const [sheet, setSheet] = useState(false);
   const card = useRef<HTMLDivElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
   const touch = useRef<{ x: number; y: number; scroll: boolean } | null>(null);
 
   useEffect(() => { visit(id); }, [id, visit]);
   useEffect(() => { setSheet(false); }, [id]);
 
-  // انیمیشن ورود از سمتی که آمده‌ایم
   useLayoutEffect(() => {
     try {
       const d = sessionStorage.getItem("dir");
@@ -55,7 +60,8 @@ export default function StationView({ id }: { id: string }) {
   const onTouchStart = (e: React.TouchEvent) => {
     const t = e.touches[0];
     const el = e.target as HTMLElement;
-    touch.current = { x: t.clientX, y: t.clientY, scroll: !!el.closest(".card") && (card.current?.scrollHeight ?? 0) > (card.current?.clientHeight ?? 0) + 2 };
+    const sc = scroller.current;
+    touch.current = { x: t.clientX, y: t.clientY, scroll: !!el.closest(".card-scroll") && !!sc && sc.scrollHeight > sc.clientHeight + 2 };
   };
   const onTouchEnd = (e: React.TouchEvent) => {
     const st = touch.current; touch.current = null;
@@ -64,6 +70,17 @@ export default function StationView({ id }: { id: string }) {
     const dx = t.clientX - st.x, dy = t.clientY - st.y;
     if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? "right" : "left");
     else if (!st.scroll && Math.abs(dy) > 60 && Math.abs(dy) > Math.abs(dx) * 1.5) go(dy < 0 ? "down" : "up");
+  };
+
+  // لینک‌های داخلی داخل محتوای HTML (مثل href="/s/food") بدون ریلود صفحه باز شوند
+  const onRich = (e: React.MouseEvent) => {
+    const a = (e.target as HTMLElement).closest("a");
+    const href = a?.getAttribute("href");
+    if (a && href && href.startsWith("/") && !href.startsWith("//") && a.target !== "_blank" && !e.metaKey && !e.ctrlKey) {
+      e.preventDefault();
+      setSheet(false);
+      router.push(href);
+    }
   };
 
   const arrow = (dir: Dir) => {
@@ -93,35 +110,32 @@ export default function StationView({ id }: { id: string }) {
             <em>{String(stations.findIndex((x) => x.id === id) + 1).padStart(2, "0")}/{stations.length}</em>
           </div>
 
-          <div className="card-head">
-            <div className="big-emoji">{s.emoji}</div>
-            <div>
-              <div className="zone-chip">{z.name}{state.visited.includes(id) && " ✓"}</div>
-              <h1>{s.title}</h1>
+          <div className="card-scroll" ref={scroller}>
+            <div className="card-head">
+              <div className="big-emoji">{s.emoji}</div>
+              <div>
+                <div className="zone-chip">{z.name}{state.visited.includes(id) && " ✓"}</div>
+                <h1>{s.title}</h1>
+              </div>
             </div>
-          </div>
-          <p className="summary">{s.summary}</p>
+            <p className="summary">{s.summary}</p>
 
-          <div className="card-grid">
-            <ul className="points">{s.points.map((p, i) => <li key={i}>{p}</li>)}</ul>
-            <div className="callouts">
-              <div className="callout warn"><b>اشتباه رایج</b><p>{s.mistake}</p></div>
-              <div className="callout tip"><b>نکته سینیور</b><p>{s.tip}</p></div>
-            </div>
-          </div>
+            <div className="rich" onClick={onRich} dangerouslySetInnerHTML={{ __html: bodyHtml }} />
 
-          <div className="actions">
-            {s.cta && <a className="btn primary" href={s.cta.href} target="_blank" rel="noopener noreferrer">{s.cta.label}</a>}
-            <button className="btn" onClick={() => setSheet(true)}>جزئیات بیشتر</button>
+            {moreHtml && (
+              <div className="row">
+                <button className="btn" onClick={() => setSheet(true)}>جزئیات بیشتر</button>
+              </div>
+            )}
           </div>
         </div>
       </div>
 
-      {sheet && (
+      {sheet && moreHtml && (
         <div className="overlay sheet-wrap" onClick={() => setSheet(false)}>
           <div className="sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="جزئیات بیشتر">
             <div className="bag-head"><h2>{s.emoji} {s.title}، جزئیات</h2><button className="x" onClick={() => setSheet(false)} aria-label="بستن">✕</button></div>
-            <ul className="points">{s.details.map((d, i) => <li key={i}>{d}</li>)}</ul>
+            <div className="rich" onClick={onRich} dangerouslySetInnerHTML={{ __html: moreHtml }} />
             <p className="fine">این اطلاعات ممکن است هر ترم تغییر کند؛ برای مطمئن شدن با آموزش یا انجمن تماس بگیر.</p>
           </div>
         </div>

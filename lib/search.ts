@@ -1,5 +1,7 @@
 import { stations, type Station } from "@/data/stations";
+import { getContent } from "@/data/content";
 import { zones } from "@/data/config";
+import { stripTags } from "./rich";
 
 const DIGITS = "۰۱۲۳۴۵۶۷۸۹";
 export function norm(s: string) {
@@ -10,22 +12,24 @@ export function norm(s: string) {
     .toLowerCase().replace(/\s+/g, " ").trim();
 }
 
-const index = stations.map((s) => ({
-  s,
-  title: norm(s.title),
-  keys: norm(s.keywords.join(" ")),
-  zone: norm(zones[s.zone].name),
-  summary: norm(s.summary),
-  body: norm([...s.points, s.mistake, s.tip, ...s.details].join(" ")),
-}));
+const index = stations.map((s) => {
+  const c = getContent(s);
+  return {
+    s,
+    title: norm(s.title),
+    keys: norm(s.keywords.join(" ")),
+    zone: norm(zones[s.zone].name),
+    summary: norm(s.summary),
+    body: norm(stripTags(c.body + " " + (c.more ?? ""))),
+  };
+});
 
 export function search(q: string): Station[] {
   const tokens = norm(q).split(" ").filter(Boolean);
   if (!tokens.length) return stations;
   const out: { s: Station; score: number }[] = [];
   for (const r of index) {
-    let total = 0;
-    let ok = true;
+    let total = 0, ok = true;
     for (const t of tokens) {
       let sc = 0;
       if (r.title.includes(t)) sc = r.title.startsWith(t) ? 10 : 8;
