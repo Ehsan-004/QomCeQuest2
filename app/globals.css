@@ -199,6 +199,28 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line2);
 .egg-note { pointer-events: auto; font-size: 13px; color: var(--muted); background: var(--surface); border: 1px solid var(--line2); border-radius: 8px; padding: 3px 12px; }
 .egg-note a { color: var(--accent); border-bottom: 1px solid currentColor; }
 
+
+/* دکمه‌ی درباره */
+.about-btn { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line2); background: var(--surface); font-weight: 800; font-size: 17px; line-height: 1; }
+.about-btn:hover { border-color: var(--accent); color: var(--accent); }
+.overlay.center { align-items: center; padding: 12px; }
+.about { position: relative; width: min(420px, 100%); background: var(--surface); border: 1px solid var(--line2); border-radius: 14px; padding: 26px 24px 22px; display: grid; gap: 12px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,.55); animation: sheetUp .22s ease-out; }
+.about h2 { font-weight: 800; font-size: 22px; }
+.about-credit { color: #C9C8C3; line-height: 1.8; }
+.about hr { border: 0; border-top: 1px solid var(--line); width: 100%; margin: 4px 0; }
+.about-author { display: grid; gap: 2px; justify-items: center; }
+.about-label { font: 500 12px var(--mono); color: var(--muted); margin-bottom: 4px; }
+.about-author b { font-size: 18px; }
+.about-author .muted { color: var(--muted); font-size: 14px; }
+.about-links { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 12px; }
+.about-x { position: absolute; top: 10px; inset-inline-end: 10px; }
+
+/* لوگوها در صفحه‌ی اصلی */
+.logos { display: flex; align-items: center; gap: 16px; margin-bottom: clamp(14px, 3vh, 28px); }
+.logos img { height: clamp(40px, 7vh, 64px); width: auto; display: block; }
+.logos-sep { width: 1px; height: 36px; background: var(--line2); }
+/* .logos img { background: #E8E6E1; padding: 6px; border-radius: 10px; } */
+
 /* موبایل */
 @media (max-width: 760px) {
   .brand-name, .iconbtn b { display: none; }
@@ -206,6 +228,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line2);
   .how { display: none; } .hero-sub { margin-bottom: 14px; }
   .hero-actions .btn.big { min-height: 46px; padding: 0 20px; font-size: 15px; }
   .by { margin-top: 10px; }
+  .logos img { height: 38px; } .logos { margin-bottom: 12px; gap: 12px; }
   .station { gap: 4px; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); }
   .arrow { padding: 6px 10px; } .a-title { font-size: 12.5px; }
   .slot-left .arrow, .slot-right .arrow { width: 54px; padding: 10px 2px; gap: 4px; } .slot-left .a-title, .slot-right .a-title { font-size: 10.5px; line-height: 1.3; }

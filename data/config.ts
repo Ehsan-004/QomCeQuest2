@@ -24,7 +24,20 @@ export type Zone = {
 
 export const author = {
   name: "احسان خلوصی",
-  url: "https://github.com/ehsan-004",
+  role: "دانشجوی مهندسی کامپیوتر",
+  url: "https://github.com/ehsan-004", // برای کنسول مرورگر
+  links: [
+    { label: "GitHub", href: "https://github.com/ehsan-004" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/ehsan-kholoosi" },
+  ],
+};
+
+export const credit = "طراحی‌شده توسط انجمن علمی مهندسی کامپیوتر دانشگاه قم";
+
+// فایل‌ها را در public/logos/ بگذار
+export const logos = {
+  university: { src: "/logos/uni.png", alt: "لوگوی دانشگاه قم" },
+  association: { src: "/logos/soc.png", alt: "لوگوی انجمن علمی مهندسی کامپیوتر" },
 };
 
 

@@ -1,17 +1,19 @@
 "use client";
 import Link from "next/link";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useGame } from "./GameProvider";
 import SearchPalette from "./SearchPalette";
 import Backpack from "./Backpack";
+import AboutDialog from "./AboutDialog";
 import { site } from "@/data/config";
 
 export default function Shell({ children }: { children: ReactNode }) {
   const { state, setSearchOpen, setBagOpen, searchOpen, bagOpen } = useGame();
+  const [about, setAbout] = useState(false);
 
   useEffect(() => {
-    document.body.dataset.modal = searchOpen || bagOpen ? "1" : "";
-  }, [searchOpen, bagOpen]);
+    document.body.dataset.modal = searchOpen || bagOpen || about ? "1" : "";
+  }, [searchOpen, bagOpen, about]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -28,7 +30,6 @@ export default function Shell({ children }: { children: ReactNode }) {
     <>
       <header className="bar">
         <Link href="/" className="brand" aria-label="صفحه اصلی">
-          {/* <span className="brand-ico">🧭</span> */}
           <span className="caret" aria-hidden="true" />
           <span className="brand-name">{site.name}</span>
         </Link>
@@ -42,10 +43,12 @@ export default function Shell({ children }: { children: ReactNode }) {
           <span>🎒</span><b>کوله</b>
           {state.visited.length > 0 && <i className="dot">{state.visited.length}</i>}
         </button>
+        <button className="about-btn" onClick={() => setAbout(true)} aria-label="درباره‌ی سایت" title="درباره‌ی سایت">؟</button>
       </header>
       <main className="stage">{children}</main>
       <SearchPalette />
       <Backpack />
+      <AboutDialog open={about} onClose={() => setAbout(false)} />
     </>
   );
 }

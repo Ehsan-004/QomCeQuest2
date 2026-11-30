@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useGame } from "./GameProvider";
-import { site, zones, MAP_W, MAP_H } from "@/data/config";
+import { site, zones, MAP_W, MAP_H, logos } from "@/data/config";
 import { stations, edges } from "@/data/stations";
 //import { blobPath } from "@/lib/blob";
 import { zoneRect, edgePath, chainPath } from "@/lib/shapes";
@@ -17,7 +17,11 @@ export default function Home() {
   return (
     <div className="home">
       <section className="home-text">
-        {/* <h1 className="hero-title">{site.name}</h1> */}
+        <div className="logos">
+          <img src={logos.university.src} alt={logos.university.alt} height={64} />
+          <i className="logos-sep" aria-hidden="true" />
+          <img src={logos.association.src} alt={logos.association.alt} height={64} />
+        </div>
         <h1 className="hero-title">{site.name}<span className="caret big" aria-hidden="true" /></h1>
         <p className="hero-sub">{site.tagline}.</p>
         <ul className="how">
